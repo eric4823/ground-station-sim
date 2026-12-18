@@ -35,11 +35,11 @@ int main() {
 		}
 	out.close();
 
-	//std::fstream f("packets.bin", std::ios::in | std::ios::out | std::ios::binary);
-	//f.seekp(20);        // 20번째 바이트로 이동
-	//char x = 0x7F;
-	//f.write(&x, 1);     // 값을 덮어씀
-	//f.close();
+	std::fstream f("packets.bin", std::ios::in | std::ios::out | std::ios::binary);
+	f.seekp(20);        // 20번째 바이트로 이동
+	char x = 0x7F;
+	f.write(&x, 1);     // 값을 덮어씀
+	f.close();
 
 	// 2) 파일에서 다시 읽어서 검증
 	std::ifstream in("packets.bin", std::ios::binary); //packets.bin 파일을 읽기용으로 열기
