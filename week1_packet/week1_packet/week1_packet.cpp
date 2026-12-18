@@ -1,20 +1,49 @@
-﻿// week1_packet.cpp : 이 파일에는 'main' 함수가 포함됩니다. 거기서 프로그램 실행이 시작되고 종료됩니다.
-//
-
+﻿#include <cmath>
+#include <cstdint>
+#include <fstream>
 #include <iostream>
 
-int main()
-{
-    std::cout << "Hello World!\n";
+#pragma pack(push, 1) // 패딩 없이 바이트를 빈틈없이 배치
+struct SensorPacket {
+	uint16_t header; //패킷 시작 표시 (0xAA55)
+	uint32_t seq; // 패킷 번호 (손실 감지용)
+	uint32_t timestamp_ms; //시각 ms
+	float value;
+	uint8_t checksum; //앞 바이트들의 합
+};
+#pragma pack(pop)
+
+uint8_t calcChecksum(const uint8_t* data, size_t len) {
+	uint8_t sum = 0;
+	for (size_t i = 0; i < len; i++) sum += data[i];
+	return sum;
 }
 
-// 프로그램 실행: Ctrl+F5 또는 디버그 > 디버깅하지 않고 시작 메뉴
-// 프로그램 디버그: F5 키 또는 디버그 > 디버깅 시작 메뉴
+int main() {
+	std::cout << "패킷 크기: " << sizeof(SensorPacket) << "bytes\n";
 
-// 시작을 위한 팁: 
-//   1. [솔루션 탐색기] 창을 사용하여 파일을 추가/관리합니다.
-//   2. [팀 탐색기] 창을 사용하여 소스 제어에 연결합니다.
-//   3. [출력] 창을 사용하여 빌드 출력 및 기타 메시지를 확인합니다.
-//   4. [오류 목록] 창을 사용하여 오류를 봅니다.
-//   5. [프로젝트] > [새 항목 추가]로 이동하여 새 코드 파일을 만들거나, [프로젝트] > [기존 항목 추가]로 이동하여 기존 코드 파일을 프로젝트에 추가합니다.
-//   6. 나중에 이 프로젝트를 다시 열려면 [파일] > [열기] > [프로젝트]로 이동하고 .sln 파일을 선택합니다.
+	//1) 패킷을 5개 파일에 저장
+	std::ofstream out("packets.bin", std::ios::binary);
+		for (uint32_t i = 0; i < 5; i++) {
+			SensorPacket p{};
+			p.header = 0xAA55;
+			p.seq = i;
+			p.timestamp_ms = i * 100;
+			p.value = std::sin(i * 0.5f);
+			p.checksum = calcChecksum(reinterpret_cast<uint8_t*>(&p), sizeof(p) - 1);
+			out.write(reinterpret_cast<char*>(&p), sizeof(p));
+		}
+	out.close();
+
+	// 2) 파일에서 다시 읽어서 검증
+	std::ifstream in("packets.bin", std::ios::binary);
+	SensorPacket p{};
+	while (in.read(reinterpret_cast<char*>(&p), sizeof(p))) {
+		uint8_t expected = calcChecksum(reinterpret_cast<uint8_t*>(&p), sizeof(p) - 1);
+
+		std::cout << "seq=" << p.seq
+			<< "value=" << p.value
+			<< (expected == p.checksum ? " [OK]" : " [깨짐]")
+			<< "\n";
+	}
+}
