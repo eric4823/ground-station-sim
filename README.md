@@ -8,12 +8,15 @@
 | 단계 | 내용 | 상태 |
 |---|---|---|
 | Step 1 | 패킷 구조체 설계, 체크섬 검증 | 완료 |
-| Step 2 | UDP 소켓 송수신 | 진행 예정 |
-| Step 3 | 패킷 손실 감지와 처리 | 예정 |
+| Step 2 | UDP 소켓 송수신 | 완료 |
+| Step 3 | seq 기반 패킷 손실 감지 | 완료 |
+| Step 4 | 데이터 저장과 그래프 | 예정 |
 
 ## 학습 노트
 
 - [Step 1: 패킷 구조체와 체크섬](notes/step1_packet.md)
+- [Step 2: UDP 송수신](notes/step2_udp.md)
+- [Step 3: seq 기반 패킷 손실 감지](notes/step3_loss.md)
 
 ## 개발 환경
 
