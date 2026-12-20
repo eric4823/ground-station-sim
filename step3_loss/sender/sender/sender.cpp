@@ -34,8 +34,7 @@ int main() {
 		std::cout << "전송 seq = " << p.seq << "\n";
 		Sleep(100); //100ms 쉰다. 센서가 일정 간격으로 값을 보내는 상황을 구현
 	}
+	
 	closesocket(sock); //소켓 닫기
 	WSACleanup(); //소켓 라이브러리 정리
-
-	
 }
