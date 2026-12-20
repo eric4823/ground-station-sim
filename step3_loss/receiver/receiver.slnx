@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="receiver/receiver.vcxproj" Id="091bd432-4475-4e65-a2b4-b05e28bb9859" />
+</Solution>
